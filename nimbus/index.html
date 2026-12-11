@@ -421,6 +421,40 @@ b,strong{font-weight:400;color:var(--a1)}
 .defs h4{font:italic 24px/1.1 var(--f-h);color:var(--a1);margin-bottom:6px;font-weight:400}
 .defs p{font-size:16px;line-height:1.6;color:var(--faded)}
 
+/* beautify: the regex pack's preview, enclosed as a sample sheet */
+.beautify{max-width:1120px;margin:40px auto 80px;padding-bottom:30px}
+.beautify .lbody{padding:0 48px 0 56px}
+.bx-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr));gap:10px 28px;margin:4px 0 20px}
+.bx-opts fieldset{border:0}
+.bx-opts legend{display:flex;align-items:baseline;gap:8px;width:100%;font:22px/1.2 var(--f-sc);color:var(--ink);margin-bottom:4px;padding-bottom:3px;border-bottom:1px solid var(--rule)}
+.bx-opts legend small{margin-left:auto;font:italic 14px var(--f-b);color:var(--faded)}
+.bx-o{display:flex;align-items:center;gap:11px;min-height:36px;padding:2px 6px;margin:0 -6px;border-radius:3px;cursor:pointer;font-size:17.5px;line-height:1.25;transition:background .2s}
+.bx-o:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.bx-o small{color:var(--faded);font-style:italic}
+.bx-o input{appearance:none;-webkit-appearance:none;flex:none;width:18px;height:18px;border:1.5px solid var(--ink);border-radius:3px;display:grid;place-items:center;cursor:pointer;transition:border-color .2s}
+.bx-o input[type=radio]{border-radius:50%}
+.bx-o input::after{content:'';opacity:0;transition:opacity .15s,transform .15s}
+.bx-o input[type=checkbox]::after{width:5px;height:10px;margin-top:-3px;border:solid var(--a1);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) scale(.4)}
+.bx-o input[type=radio]::after{width:8px;height:8px;border-radius:50%;background:var(--a1);transform:scale(.4)}
+.bx-o input:checked{border-color:var(--a1)}
+.bx-o input:checked::after{opacity:1;transform:scale(1)}
+.bx-o input[type=checkbox]:checked::after{transform:rotate(45deg) scale(1)}
+.bx-o:has(input:checked){color:var(--a1)}
+.bx-reset{font:italic 17px var(--f-b);color:var(--a1);text-decoration:underline;text-underline-offset:4px;padding:6px 0;align-self:end;justify-self:start}
+.bx-setup{font-size:16px;line-height:1.45;margin:0 0 18px;padding:9px 14px;border-left:2px solid var(--a1);background:color-mix(in srgb,var(--a1) 7%,transparent)}
+.bx-setup b{font-family:var(--f-sc);white-space:nowrap}
+.bx-panes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:22px}
+.bx-pane h3{display:flex;align-items:baseline;gap:10px;font:22px/1.2 var(--f-sc);font-weight:400;color:var(--ink);margin-bottom:8px}
+.bx-pane h3 small{font:italic 14px var(--f-b);color:var(--faded)}
+.bx-msg{padding:18px 20px 6px;border-radius:10px;font:16px/1.65 system-ui,-apple-system,'Segoe UI',sans-serif;text-align:left;box-shadow:0 6px 18px rgba(0,0,0,.28)}
+.bx-msg p{margin:0 0 12px}
+.bx-msg b,.bx-msg strong{font-weight:700;color:inherit}
+.bx-msg.dark{background:#1d1b24;color:#e6e2da}.bx-msg.light{background:#f6f2ea;color:#2a2620}
+.bx-note{margin-top:18px;font:italic 16px/1.55 var(--f-b);color:var(--faded)}
+@media (max-width:700px){.beautify .lbody{padding:0 16px 0 22px}}
+@media (max-width:420px){.nav .tab{font-size:15px}}
+@media (prefers-reduced-motion:reduce){.bx-o,.bx-o input,.bx-o input::after{transition:none}}
+
 /* toast: a slip of paper pinned with tape */
 .toast{position:fixed;left:50%;bottom:28px;z-index:90;display:flex;align-items:center;gap:16px;max-width:min(560px,calc(100vw - 28px));padding:12px 16px 12px 20px;font:italic 18px/1.4 var(--f-b);color:var(--ink);opacity:0;pointer-events:none;transform:translate(-50%,24px) rotate(-1deg);transition:opacity .25s,transform .4s cubic-bezier(.2,.7,.2,1)}
 .toast.show{opacity:1;pointer-events:auto;transform:translate(-50%,0) rotate(-1deg)}
@@ -546,6 +580,7 @@ b,strong{font-weight:400;color:var(--a1)}
    <button class="tab" role="tab" data-tab="guide" aria-selected="true">The letters<span class="uline"></span></button>
    <button class="tab" role="tab" data-tab="quiz" aria-selected="false">Questionnaire<span class="uline"></span></button>
    <button class="tab" role="tab" data-tab="compat" aria-selected="false">Quarrels<span class="uline"></span></button>
+   <button class="tab" role="tab" data-tab="beautify" aria-selected="false">Beautify<span class="uline"></span></button>
   </nav>
   <div class="hright">
    <div class="tray" id="tray" aria-label="Your setup">
@@ -609,6 +644,7 @@ b,strong{font-weight:400;color:var(--a1)}
         <p class="ch"><i>&#10086;</i>Appendices</p>
         <button class="ix" data-tab-go="quiz"><span class="tn">A Questionnaire</span><span class="lead"></span><span class="tp">xix</span></button>
         <button class="ix" data-tab-go="compat"><span class="tn">On Quarrels</span><span class="lead"></span><span class="tp">xx</span></button>
+        <button class="ix" data-tab-go="beautify"><span class="tn">On Beautify</span><span class="lead"></span><span class="tp">xxi</span></button>
        </div>
        <div class="ledger">
         <p class="ch"><i>&#9998;</i>Your setup</p>
@@ -858,6 +894,27 @@ b,strong{font-weight:400;color:var(--a1)}
     <div class="defs"><div><h4>On, as it ships</h4><p id="def-on"></p></div><div><h4>Off, as it ships</h4><p id="def-off"></p></div></div>
    </div>
    <div class="sprig" style="right:24px;top:40px"><i></i><i></i><i></i><b></b></div>
+   <div class="ribbon-b"></div>
+  </article>
+ </div>
+</section>
+
+<!-- ══════════ BEAUTIFY ══════════ -->
+<section class="panel" id="tab-beautify">
+ <div class="page">
+  <article class="paper letter folded beautify" style="--fx:30%;--fy:22%">
+   <div class="ribbon" aria-hidden="true"><i class="d"></i><i class="c"></i><span>On Beautify</span><i class="c"></i><i class="d"></i></div>
+   <span class="inner-rule"></span>
+   <header class="lhead"><p class="dateline">A sample, enclosed</p><h2>How the Effects Look</h2><p class="sub">The real Nimbus - Regex - Beautify, run on a sample reply. Hover or tap the underlined words, then try the look switches.</p></header>
+   <div class="lbody">
+    <div class="bx-opts" id="bx-opts"></div>
+    <p class="bx-setup" id="bx-setup" aria-live="polite"></p>
+    <div class="bx-panes">
+     <section class="bx-pane"><h3>Dark chat <small>as on a dark theme</small></h3><div class="bx-msg dark" id="bx-d"></div></section>
+     <section class="bx-pane"><h3>Light chat <small>as on a light theme</small></h3><div class="bx-msg light" id="bx-l"></div></section>
+    </div>
+    <p class="bx-note">Hidden Layers and Voice Tones ship on; Gradients, Kinetic Text and Story Props are shown here too, so you can decide. Tavo's own theme can shift the look a little.</p>
+   </div>
    <div class="ribbon-b"></div>
   </article>
  </div>
@@ -1759,7 +1816,8 @@ function switchTab(id) {
   document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.tab === id));
   document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === 'tab-' + id));
   if (!was || was.dataset.tab !== id) drawNav(true);
-  if (id !== 'guide') safe(() => history.replaceState(null, '', id === 'quiz' ? '#questions' : '#quarrels'));
+  if (id === 'beautify') safe(initBeautify);
+  if (id !== 'guide') safe(() => history.replaceState(null, '', id === 'quiz' ? '#questions' : id === 'beautify' ? '#beautify' : '#quarrels'));
   else if (currentId) safe(() => history.replaceState(null, '', '#' + currentId));
   if (id === 'guide' && currentId) annotate('title', document.getElementById(currentId).querySelector('h2'), { type: 'underline', color: cssVar('--a1'), padding: [0, 6], animate: false });
   updateTray();
@@ -1988,13 +2046,95 @@ $('#mode').addEventListener('click', () => {
 });
 darkMq.addEventListener?.('change', paintMode);
 
+// ── BEAUTIFY PREVIEW ────────────────────────────────────────
+// Runs the embedded Beautify regex pack (REGEX_B64) on a sample reply, like Tools/beautify_preview.html.
+// Keep BX_SAMPLE in step with SAMPLE in Tools/build_beautify_regex.js.
+const BX_SAMPLE = `The lamps along the quay had been lit an hour early. Ilse leaned on the railing, folder under one arm.
+
+<unspoken thought="She'll notice the missing page by Friday."><Coral>"Of course I read the whole report."</Coral></unspoken> She tapped the folder shut.
+<subtext implied="Leave. Now."><Coral>"It's getting rather late, isn't it?"</Coral></subtext> The innkeeper kept wiping the same glass.
+
+The ferryman <bodytell cue="knuckles white on the pole · eyes on the far bank">nodded politely</bodytell> and pushed off toward <worldnote entry="A toll bridge the river guild keeps half-raised, out of spite.">the Gallows Span</worldnote>.
+
+<SteelBlue>"<swallowed>Don't go back there.</swallowed> Your tea's getting cold."</SteelBlue> <Coral>"<swallowed>I missed you.</swallowed>"</Coral> She looked away.
+
+A boy on the steps called out <translated meaning="Good luck, and mind the eels.">"Bon vent, gare aux anguilles!"</translated> She ducked under the <sensed note="smell: tar, wet rope and frying onions">low awning</sensed>.
+
+<Coral><voice tone="whisper">"They're right behind us."</voice></Coral> <SteelBlue><voice tone="bite">"Then walk faster."</voice></SteelBlue> <Coral><voice tone="trembling">"I... I can't."</voice></Coral> <SteelBlue><voice tone="steady">"You can. I'm here."</voice></SteelBlue> <Coral><voice tone="shout">"RUN!"</voice></Coral>
+
+The gate met the frame. <fx type="heavy">BANG.</fx> <fx type="stretch">"Waaait..."</fx> <fx type="tilt">Which way?</fx> <fx type="crush">"Not. Another. Step."</fx> <fx type="shatter">CRACK.</fx> <fx type="echo">tick... tick...</fx> <fx type="shake">BOOM.</fx> <fx type="glitch">STATIC</fx> <fx type="pulse">thump... thump...</fx> <fx type="smolder">"Remember the oath."</fx> <fx type="drift">"Are we dreaming?"</fx>
+
+<glow hue="ember">"I will burn this city down."</glow> <glow hue="autumn">"I kept your seat by the window."</glow> <glow hue="tide">"The sea took him."</glow> <glow hue="bloom">"Stay. Please."</glow> <glow hue="verdant">"Spring comes anyway."</glow> <glow hue="frost">"We were never friends."</glow> <glow hue="gilded">"WE HOLD THE LINE."</glow> <glow hue="void">"It was never your brother."</glow> <glow hue="gilded"><fx type="heavy">"NEVER."</fx></glow>
+
+She unfolded the note.
+
+<!--PROP_START-->
+<div style="max-width:300px;box-sizing:border-box;margin:8px auto;padding:16px 18px;background:#f3e6c8;color:#3b2a1a;border-radius:3px;box-shadow:0 4px 14px rgba(0,0,0,.35);font-family:Georgia,serif;transform:rotate(-1deg)">
+<div style="font-size:12px;letter-spacing:2px;text-transform:uppercase;opacity:.7">Harbour Office · Pier 9</div>
+<div style="margin-top:8px;font-style:italic">Ilse, the ledger is with the eel-seller. Do not trust the ferryman.</div>
+<details style="margin-top:10px"><summary style="cursor:pointer;font-size:12px">Turn it over</summary><div style="margin-top:6px;font-size:13px">A wax seal, half broken: a gull over two keys.</div></details>
+</div>
+<!--PROP_END-->`;
+const BX_NAMED = { Coral: '#FF7F50', SteelBlue: '#4682B4' }; // stand-in for the Nimbus color regex
+// [regex prefix, title, hint, label of the all-off choice (pick-one groups only)]
+const BX_GROUPS = [
+  ['COLOR', 'Colour', 'pick one', 'Default (per tag)'],
+  ['LINE', 'Underline', 'pick one', 'Highlighter'],
+  ['ICON', 'Icon', 'pick one', 'Diamond'],
+  ['CARD', 'Card', 'stack freely', ''],
+  ['MOTION', 'Motion', '', ''],
+];
+let bxScripts = null;
+function bxRun(text, on, depth) {
+  for (const s of bxScripts) {
+    if (s.promptOnly || (s.disabled && !on.has(s.scriptName))) continue;
+    if ((s.minDepth != null && depth < s.minDepth) || (s.maxDepth != null && depth > s.maxDepth)) continue;
+    const m = s.findRegex.match(/^\/([\s\S]*)\/([a-z]*)$/); if (!m) continue;
+    text = text.replace(new RegExp(m[1], m[2]), s.replaceString);
+  }
+  text = text.replace(/<(Coral|SteelBlue)>/g, (_, c) => '<font style="color:' + BX_NAMED[c] + '">').replace(/<\/(Coral|SteelBlue)>/g, '</font>');
+  return text.replace(/<\/style>\n/g, '</style>\n\n').split(/\n{2,}/).map(b => /^\s*<(style|!--|div)/.test(b) ? b : '<p>' + b + '</p>').join('');
+}
+function bxDraw() {
+  const box = $('#bx-opts');
+  const on = new Set([...box.querySelectorAll('input:checked')].map(i => i.value).filter(v => v && v !== 'on'));
+  const html = bxRun(BX_SAMPLE, on, $('#bx-old').checked ? 2 : 0);
+  $('#bx-d').innerHTML = html; $('#bx-l').innerHTML = html;
+  $('#bx-setup').innerHTML = on.size
+    ? 'In the regex, turn on: ' + [...on].map(n => '<b>' + esc(n) + '</b>').join(', ') + '.'
+    : 'Default look: every look switch in the regex stays off. Try the switches to see each option.';
+}
+function initBeautify() {
+  if (bxScripts) return;
+  const pack = loadRegexPacks().find(p => /beautify/i.test(p.name));
+  if (!pack) { $('#bx-setup').textContent = 'The Beautify regex is not embedded in this copy of the guide.'; bxScripts = []; return; }
+  bxScripts = pack.scripts;
+  const sw = bxScripts.filter(s => /^(DARK|CARD|COLOR|LINE|ICON|MOTION) - /.test(s.scriptName));
+  const groupOf = n => { const g = n.split(' - ')[0]; return g === 'DARK' ? 'CARD' : g; };
+  const labelOf = n => n.startsWith('DARK') ? 'Dark hover cards' : n.startsWith('MOTION') ? 'Stop all animation' : n.split(' - ').slice(1).join(' - ');
+  const opt = (type, name, value, text, checked) => `<label class="bx-o" title="${esc(value || 'All switches in this group off')}"><input type="${type}" name="bx-${esc(name)}" value="${esc(value)}"${checked ? ' checked' : ''}><span>${text}</span></label>`;
+  $('#bx-opts').innerHTML = BX_GROUPS.map(([k, title, hint, def]) => {
+    let h = `<fieldset><legend>${title}${hint ? `<small>${hint}</small>` : ''}</legend>`;
+    if (def) h += opt('radio', k, '', esc(def), true);
+    sw.filter(s => groupOf(s.scriptName) === k).forEach(s => { h += opt(def ? 'radio' : 'checkbox', def ? k : s.scriptName, s.scriptName, esc(labelOf(s.scriptName)), !def && !s.disabled); });
+    if (k === 'MOTION') h += '<label class="bx-o" title="How replies look from floor 2 up"><input type="checkbox" id="bx-old"><span>Older message <small>(floor 2+, effects hold still)</small></span></label>';
+    return h + '</fieldset>';
+  }).join('') + '<button class="bx-reset" id="bx-reset" type="button">Reset to the default look</button>';
+  $('#bx-opts').addEventListener('change', bxDraw);
+  $('#bx-reset').addEventListener('click', () => {
+    $('#bx-opts').querySelectorAll('input').forEach(i => { i.checked = i.type === 'radio' && i.value === ''; });
+    bxDraw();
+  });
+  bxDraw();
+}
+
 // ── BOOT ────────────────────────────────────────────────────
 renderGuide();
 initQuiz();
 gotoStep(1);
 { const h = decodeURIComponent(location.hash.slice(1));
   showLetter(PAGES.includes(h) ? h : 'contents', { animate: false, hash: PAGES.includes(h) });
-  if (h === 'questions') switchTab('quiz'); else if (h === 'quarrels') switchTab('compat'); else switchTab('guide');
+  if (h === 'questions') switchTab('quiz'); else if (h === 'quarrels') switchTab('compat'); else if (h === 'beautify') switchTab('beautify'); else switchTab('guide');
   if (PAGES.includes(h)) setTimeout(scrollToReader, 60); }
 refresh();
 paintMode();
