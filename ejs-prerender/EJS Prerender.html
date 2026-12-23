@@ -1,0 +1,111 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EJS Prerender</title>
+<meta name="claude:search" content="EJS Prerender renders EJS templates in Tavo or SillyTavern preset, lorebook and regex JSON files. Load files, set names and variables, then download rendered copies. A compact single-column tool.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,400,0,0">
+<style>
+:root{--ac:rgb(88,165,255);--ac-dim:rgba(88,165,255,.133);--acb:rgb(26,100,225);--bg0:20,20,20;--page:12,12,12;--text0:250,250,250;--text1:240,240,240;--text3:145,145,145;color-scheme:dark;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:light){:root:not([data-theme=dark]){--bg0:255,245,235;--page:235,225,215;--text0:30,25,20;--text1:50,45,40;--text3:110,100,90;color-scheme:light}}
+:root[data-theme=light]{--bg0:255,245,235;--page:235,225,215;--text0:30,25,20;--text1:50,45,40;--text3:110,100,90;color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
+body{background:rgb(var(--page));color:rgb(var(--text1));font:13px/1.4 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;padding:8px}
+main{max-width:440px;margin:auto;background:rgb(var(--bg0));border:1px solid var(--acb);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.3);overflow:hidden}
+header{display:flex;align-items:center;gap:6px;padding:12px 12px 8px 14px}header div{flex:1}
+h1{font-size:11px;text-transform:uppercase;letter-spacing:.6px}small{display:block;font-size:10.5px;color:rgb(var(--text3))}
+.gi{font-family:'Material Symbols Outlined';font-size:17px;line-height:1;width:1em;overflow:hidden;white-space:nowrap}
+button,.add{font:600 11px inherit;font-family:inherit;color:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:5px 10px;border-radius:7px;border:1px solid rgba(var(--text0),.14);background:rgba(var(--text0),.06)}
+.icon{border:0;background:none;padding:3px;color:rgb(var(--text3))}.icon:hover{background:rgba(var(--text0),.08)}
+.pad{padding:2px 10px 8px;display:flex;flex-direction:column;gap:6px}
+.add{border-style:dashed;padding:12px;position:relative}.add input{position:absolute;inset:0;opacity:0;cursor:pointer}.add:focus-within{outline:2px solid var(--ac)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 9px;border-radius:9px;background:rgba(var(--text0),.04);border:1px solid rgba(var(--text0),.1);overflow-wrap:anywhere}
+.col{flex-direction:column;align-items:stretch;gap:4px}
+input:not([type]){width:100%;font:inherit;color:inherit;background:rgba(var(--text0),.06);border:1px solid rgba(var(--text0),.14);border-radius:6px;padding:6px 8px}
+input:focus{outline:none;border-color:var(--ac)}
+input[type=checkbox]{appearance:none;flex:none;width:32px;height:18px;border-radius:18px;background:rgba(var(--text0),.18);position:relative;cursor:pointer}
+input[type=checkbox]::after{content:"";position:absolute;width:14px;height:14px;border-radius:50%;background:#fff;top:2px;left:2px;transition:left .15s}
+input:checked[type=checkbox]{background:var(--ac)}input:checked[type=checkbox]::after{left:16px}
+.run{display:flex;justify-content:flex-end}.primary{border-color:var(--acb);background:linear-gradient(160deg,rgb(50,130,250),rgb(30,110,235));color:#fff;padding:7px 14px}
+#msg{font-size:10.5px;color:rgb(var(--text3));padding:0 14px 6px;min-height:21px}
+details{margin:0 8px 10px;border-top:1px solid rgba(var(--text0),.1)}summary{display:flex;justify-content:space-between;padding:8px 6px;cursor:pointer;font-size:11px;font-weight:700;letter-spacing:.6px;list-style:none;color:rgb(var(--text3))}
+summary::-webkit-details-marker{display:none}details[open] summary .gi{transform:rotate(180deg)}#ctx{display:flex;flex-direction:column;gap:6px}
+button:focus-visible,summary:focus-visible,input[type=checkbox]:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+</style></head><body><main>
+<header><div><h1>EJS Prerender</h1><small id="sub">No files loaded</small></div><button class="icon" id="clr" title="Remove all files" aria-label="Remove all files"><span class="gi" aria-hidden="true">deselect</span></button></header>
+<div class="pad"><label class="add"><span class="gi" aria-hidden="true">upload_file</span>Add preset, lorebook or regex JSON<input type="file" id="files" accept=".json,application/json" multiple></label>
+<div class="pad" id="list" style="padding:0"></div><div id="set"></div><div class="pad" id="out" style="padding:0" hidden></div>
+<div class="run"><button class="primary" id="go"><span class="gi" aria-hidden="true">bolt</span>Render files</button></div></div>
+<p id="msg" role="status"></p>
+<details><summary>ADVANCED OPTIONS<span class="gi" aria-hidden="true">expand_more</span></summary><div id="ctx"></div></details>
+<small style="padding:0 14px 12px">Based on the Tavo plugin by Clowuds. Import downloaded copies back into Tavo. Templates run as code, so only load files you trust.</small>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/ejs@3.1.10/ejs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lodash.js/4.17.21/lodash.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const C={stableRandom:true},X={charName:'',userName:'',lastUserMessage:'',lastCharMessage:''};
+try{const s=JSON.parse(localStorage.ejsr);for(const[o,v]of[[C,s.C],[X,s.X]])for(const k in o)if(k in v)o[k]=v[k]}catch(e){}
+const save=()=>{try{localStorage.ejsr=JSON.stringify({C,X})}catch(e){}};
+let files=[],epoch={n:0,t:0},dl=null;
+window.claude?.use?.('downloads').then(d=>dl=d);
+const say=m=>$('msg').textContent=m;
+const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
+const clear=()=>{$('out').hidden=true;say('')};
+function field(o,k,label,desc,check){
+ const i=el('input');if(check){i.type='checkbox';i.checked=o[k]}else i.value=o[k];
+ i.oninput=()=>{o[k]=check?i.checked:i.value;save();clear()};
+ return el('label',{className:check?'row':'row col'},el('span',{},label,el('small',{textContent:desc||''})),i)}
+$('ctx').replaceChildren(...[['charName','Character name'],['userName','User name'],['lastUserMessage','Last user message'],['lastCharMessage','Last character message']].map(([k,n])=>field(X,k,n)));
+$('set').replaceChildren(field(C,'stableRandom','Freeze random values and dates','On: they are rolled once each time you render. Off: fields using them stay as EJS.',true));
+const kindOf=d=>{const a=Array.isArray(d)?d:[d];if(a[0]&&('findRegex'in a[0]))return'Regex';if(d.prompts||d.basicPrompts)return'Preset';const e=Object.values(d.entries||{});if(e.some(x=>'findRegex'in x))return'Regex';if(e.some(x=>'keywords'in x||'key'in x||'strategy'in x))return'Lorebook';return e.length?'Preset':null};
+$('files').onchange=async ev=>{for(const f of ev.target.files){try{const data=JSON.parse(await f.text()),kind=kindOf(data);if(!kind)throw Error('not a preset, lorebook or regex file');files=files.filter(x=>x.file!==f.name);files.push({file:f.name,name:data.name||f.name.replace(/\.json$/i,''),kind,data});clear()}catch(e){say(f.name+': '+e.message)}}ev.target.value='';listFiles()};
+function listFiles(){$('sub').textContent=files.length?files.length+' file(s) loaded':'No files loaded';$('list').replaceChildren(...files.map(f=>el('div',{className:'row'},el('span',{},f.file,el('small',{textContent:f.kind})),el('button',{className:'icon',title:'Remove',ariaLabel:'Remove '+f.file,onclick:()=>{files=files.filter(x=>x!==f);listFiles();clear()}},el('span',{className:'gi',textContent:'close'})))))}
+const hash=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+function frozen(seed,used,fn){
+ const R=Date,rnd=Math.random;let a=hash(seed+'|'+epoch.n);
+ function D(...v){if(!new.target){used.date=1;return new R(epoch.t).toString()}if(!v.length){used.date=1;return new R(epoch.t)}return new R(...v)}
+ D.prototype=R.prototype;D.parse=R.parse;D.UTC=R.UTC;D.now=()=>(used.date=1,epoch.t);
+ Math.random=()=>{used.random=1;a=(a+0x6D2B79F5)>>>0;let x=a;x=Math.imul(x^(x>>>15),x|1);x^=x+Math.imul(x^(x>>>7),x|61);return((x^(x>>>14))>>>0)/4294967296};
+ globalThis.Date=D;try{return fn()}finally{Math.random=rnd;globalThis.Date=R}}
+function render(src,label,env,discard){
+ if(typeof src!=='string'||!/<%|<#escape-ejs>/.test(src))return src;
+ if(!C.stableRandom&&/Math\s*\.\s*random|new\s+Date\b|\bDate\s*[.(]/.test(src)){return src}
+ const lits=[],body=src.replace(/<#escape-ejs>([\s\S]*?)<\/#escape-ejs>/g,(m,x)=>'\u0001'+(lits.push(x)-1)+'\u0001');
+ const before=_.cloneDeep(env.V);
+ const scope=o=>o?.scope==='global'?'global':'chat';
+ const get=(k,o)=>{const d=o&&typeof o==='object';const s=d?o.scope:null;const v=s?_.get(env.V[s]||{},k):_.get(env.V.chat,k)??_.get(env.V.global,k);return v??(d?o.defaults??'':o??'')};
+ const set=(k,v,o)=>(_.set(env.V[scope(o)],k,v),'');
+ const num=(k,o)=>Number(_.get(env.V[scope(o)],k))||0;
+ const locals={_,...env.K,getvar:get,setvar:set,incvar:(k,n=1,o)=>set(k,num(k,o)+Number(n),o),decvar:(k,n=1,o)=>set(k,num(k,o)-Number(n),o),delvar:(k,o)=>(_.unset(env.V[scope(o)],k),'')};
+ try{const out=frozen(src,env.used,()=>ejs.compile(body,{outputFunctionName:'print'})(locals)).replace(/\u0001(\d+)\u0001/g,(m,i)=>lits[i]);if(discard)env.V=before;return out}
+ catch(e){env.V=before;env.errors.push(label+': '+e.message.split('\n')[0]);return src}}
+function active(e){
+ if(e.constant||e.strategy==='constant')return true;
+ const text=(X.lastCharMessage+'\n'+X.lastUserMessage).toLowerCase();
+ return[].concat(e.keywords||e.key||[]).some(k=>k&&text.includes(String(k).toLowerCase()))}
+function transform(f,env){
+ const d=_.cloneDeep(f.data),off=e=>e.enabled===false||e.disable===true||e.disabled===true||(f.kind==='Preset'&&e.active===false);
+ for(const k in d.basicPrompts||{})d.basicPrompts[k]=render(d.basicPrompts[k],f.name+' › '+k,env);
+ const list=f.kind==='Regex'&&!d.entries?[].concat(d):Object.values(d.prompts||d.entries||{});
+ list.forEach((e,i)=>{const label=f.name+' › '+(e.name||e.comment||e.scriptName||e.identifier||i);
+  if(off(e)){return}
+  if(f.kind==='Regex'){for(const k of['findRegex','replaceString'])e[k]=render(e[k],label,env,true);if(e.trimStrings)e.trimStrings=e.trimStrings.map(x=>render(x,label,env,true));return}
+  for(const k of['keywords','secondaryKeywords','key','keysecondary'])if(Array.isArray(e[k]))e[k]=e[k].map(x=>render(x,label,env,true));
+  e.content=render(e.content,label,env,f.kind==='Lorebook'&&!active(e))});
+ return d}
+function run(){
+ if(!files.length)return say('Add a preset, lorebook or regex file first.');
+ epoch={n:epoch.n+1,t:Date.now()};
+ // getvar/setvar share one store per render: presets run first, then lorebooks, then regexes
+ const env={V:{chat:{},global:{}},K:{...X},errors:[],used:{}};
+ const out=[];
+ for(const kind of['Preset','Lorebook','Regex'])for(const f of files.filter(x=>x.kind===kind)){
+  if(!/<%|<#escape-ejs>/.test(JSON.stringify(f.data)))continue;
+  const data=transform(f,env),name=f.name+' [rendered]';if(data.name!==undefined)data.name=name;
+  out.push({name,json:JSON.stringify(data,null,2)})}
+ $('out').hidden=!out.length;
+ $('out').replaceChildren(...out.map(c=>el('div',{className:'row'},el('span',{textContent:c.name}),el('button',{textContent:'Download',onclick:()=>download(c.name+'.json',c.json)}))));
+ say(`Rendered ${out.length} file(s). ${files.length-out.length} had no EJS.`+(env.errors.length?` ${env.errors.length} field(s) failed and kept their original text. First: ${env.errors[0]}`:''))}
+async function download(filename,data){
+ try{if(dl)await dl.save({filename,data});else{const a=el('a',{href:URL.createObjectURL(new Blob([data])),download:filename});a.click()}}
+ catch(e){say('Not saved: '+(e.message||e.code))}}
+$('go').onclick=run;$('clr').onclick=()=>{files=[];listFiles();clear()};
+</script></body></html>
