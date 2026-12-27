@@ -26,7 +26,10 @@ button,.add{font:600 11px inherit;font-family:inherit;color:inherit;cursor:point
 .add{border-style:dashed;padding:12px;position:relative}
 .add input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .add:focus-within,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
-textarea{width:100%;height:110px;resize:vertical;font:12px/1.45 ui-monospace,Consolas,monospace;color:inherit;background:rgba(var(--text0),.06);border:1px solid rgba(var(--text0),.14);border-radius:8px;padding:8px}
+.grip{display:block;height:14px;cursor:ns-resize;touch-action:none;position:relative}
+.grip::after{content:"";position:absolute;left:50%;top:5px;width:36px;height:4px;margin-left:-18px;border-radius:4px;background:rgba(var(--text0),.22)}
+.grip:hover::after,.grip:active::after,.grip:focus-visible::after{background:var(--ac)}
+textarea{display:block;width:100%;height:calc(5lh + 18px);min-height:calc(5lh + 18px);max-height:calc(15lh + 18px);resize:none;font:12px/1.45 ui-monospace,Consolas,monospace;color:inherit;background:rgba(var(--text0),.06);border:1px solid rgba(var(--text0),.14);border-radius:8px;padding:8px}
 .row{display:flex;flex-direction:column;gap:6px;padding:7px 9px;border-radius:9px;background:rgba(var(--text0),.04);border:1px solid rgba(var(--text0),.1)}
 .line{display:flex;align-items:center;gap:6px}
 .line>span{flex:1;min-width:0;overflow-wrap:anywhere}
@@ -66,6 +69,17 @@ let files=[],dl=null,timer;
 window.claude?.use?.('downloads').then(d=>dl=d);
 const say=m=>$('msg').textContent=m;
 const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
+
+const H={};
+function sizer(box,key){
+if(H[key])box.style.height=H[key]+'px';
+const grip=el('div',{className:'grip',tabIndex:0,role:'separator',title:'Drag to resize',ariaLabel:'Resize text box'});
+const set=h=>{box.style.height=h+'px';H[key]=box.offsetHeight;box.style.height=H[key]+'px'};
+grip.onpointerdown=e=>{e.preventDefault();const y=e.clientY,h=box.offsetHeight;grip.setPointerCapture(e.pointerId);grip.onpointermove=m=>set(h+m.clientY-y)};
+grip.onlostpointercapture=()=>grip.onpointermove=null;
+grip.onkeydown=e=>{const d={ArrowUp:-18,ArrowDown:18}[e.key];if(d){e.preventDefault();set(box.offsetHeight+d)}};
+return el('div',{},box,grip)
+}
 
 const SKIP=/^(script|style|noscript|template|head|title|meta|link|svg|canvas|iframe|object|select|button|input)$/;
 const BLOCK=/^(address|article|aside|body|details|dialog|div|dl|dd|dt|fieldset|figure|figcaption|footer|form|header|main|nav|p|section|summary|ul|ol|table|caption)$/;
@@ -118,7 +132,7 @@ const line=el('div',{className:'line'},el('span',{},name,el('small',{textContent
 el('button',{textContent:'Copy',onclick:()=>copy(text,box)}),
 el('button',{textContent:'Download',onclick:()=>download(name,text)}));
 if(item.file)line.append(el('button',{className:'icon',ariaLabel:'Remove '+item.name,onclick:()=>{files=files.filter(f=>f!==item);show()}},el('span',{className:'gi',textContent:'close'})));
-return el('div',{className:'row'},line,box)
+return el('div',{className:'row'},line,sizer(box,item.name))
 }
 
 function show(){
@@ -139,6 +153,9 @@ document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{O.f=b.dataset.f;
 $('links').checked=O.links;
 $('links').onchange=e=>{O.links=e.target.checked;save();show()};
 $('clr').onclick=()=>{files=[];$('src').value='';show()};
+const src=$('src'),mark=document.createComment('');
+src.replaceWith(mark);
+mark.replaceWith(sizer(src,'src'));
 show();
 </script>
 </body>
